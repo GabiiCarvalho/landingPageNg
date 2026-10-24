@@ -868,7 +868,6 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   async function checarStatusPix(paymentId, manual = false) {
-    // ➔ CORREÇÃO DO LOOP: Se já foi confirmado, impede qualquer requisição adicional imediatamente
     if (!paymentId || paymentData.confirmado) return;
     try {
       const res = await fetch(`${API_BASE_URL}/pix/status/${paymentId}`, {
@@ -881,7 +880,6 @@ document.addEventListener("DOMContentLoaded", function () {
           data.status === "approved" ||
           data.pedido?.status_pagamento === "aprovado"
         ) {
-          // ➔ TRAVA DE SEGURANÇA: Marca como confirmado e limpa o timer na hora
           paymentData.confirmado = true;
           if (paymentData.intervalId) {
             clearInterval(paymentData.intervalId);
@@ -912,7 +910,6 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function pagamentoConfirmado() {
-    // ➔ DUPLA VERIFICAÇÃO PARA EVITAR ABERTURAS DUPLICADAS
     if (window._pagamentoJaProcessado) return;
     window._pagamentoJaProcessado = true;
 
@@ -970,6 +967,27 @@ Rota no Maps: ${o.mapsLinkRota || ""}`;
 
     return `https://wa.me/${numeroWhats}?text=${encodeURIComponent(mensagem)}`;
   }
+
+  document.getElementById("btn-cancelar")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    document.getElementById("checkout-screen").style.display = "none";
+    document.getElementById("wizard-container").style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  ["click", "touchstart"].forEach((evento) => {
+    document.addEventListener(evento, (e) => {
+      document.querySelectorAll(".sugestoes-box").forEach((caixa) => {
+        if (caixa.style.display === "block") {
+          const inputId = caixa.id.replace("sugestoes-", "endereco-");
+          const inputEl = document.getElementById(inputId);
+          if (e.target !== inputEl && !caixa.contains(e.target)) {
+            caixa.style.display = "none";
+          }
+        }
+      });
+    });
+  });
 
   quandoGoogleMapsCarregar(() => inicializarGoogleMaps());
   inicializarAutocomplete();
