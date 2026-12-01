@@ -39,7 +39,6 @@ const PRICING = {
     valorPorKmExcedente: 2.3,
   },
   foraCidadePrincipal: { valorPorKm: 2.3, valorMinimo: 15.0 },
-  valorMaximo: 500.0,
 };
 
 function normalizarTexto(txt) {
@@ -67,7 +66,7 @@ function calcularPreco(distanciaKm, cidadeDestino) {
     const r = PRICING.foraCidadePrincipal;
     valor = Math.max(r.valorMinimo, distanciaKm * r.valorPorKm);
   }
-  return Math.min(Math.round(valor * 100) / 100, PRICING.valorMaximo);
+  return Math.round(valor * 100) / 100;
 }
 
 // =============================================================
